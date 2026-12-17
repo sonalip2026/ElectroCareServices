@@ -1,8 +1,10 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using EMMS.API.Data;
+using EMMS.API.Interfaces;
 using EMMS.API.Middleware;
 using EMMS.API.Models;
+using EMMS.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -82,6 +84,16 @@ builder.Services.AddSwaggerGen(options =>
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "EMMS API", Version = "v1" });
 });
 builder.Services.AddOpenApi();
+
+builder.Services.AddScoped<IComplaintService, ComplaintService>();
+builder.Services.AddScoped<IElectricianService, ElectricianService>();
+builder.Services.AddScoped<IComplaintService, ComplaintService>();
+builder.Services.AddScoped<IElectricianService, ElectricianService>();
+builder.Services.AddScoped<IServiceRequestService, ServiceRequestService>();
+builder.Services.AddScoped<IMaintenanceScheduleService, MaintenanceScheduleService>();
+builder.Services.AddScoped<IInvoiceService, InvoiceService>();
+
+
 
 var app = builder.Build();
 
