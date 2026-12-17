@@ -65,6 +65,16 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler =
+            System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+    });
+
+
+
+
 
 builder.Services.AddScoped<EMMS.API.Services.TokenService>();
 builder.Services.AddSwaggerGen(options =>
@@ -82,7 +92,11 @@ using (var scope = app.Services.CreateScope())
 }
 
 // 6. Middleware pipeline
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseMiddleware<GlobalExceptionMiddleware>();
+
 
 if (app.Environment.IsDevelopment())
 {
