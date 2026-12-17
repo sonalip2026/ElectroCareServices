@@ -1,10 +1,11 @@
 using System;
 using EMMS.API.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace EMMS.API.Data;
 
-public class EmmsDbContext : DbContext
+public class EmmsDbContext : IdentityDbContext<ApplicationUser>
 {
     public EmmsDbContext(DbContextOptions<EmmsDbContext> options) : base(options)
     {
