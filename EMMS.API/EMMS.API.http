@@ -1,0 +1,6 @@
+@EMMS.API_HostAddress = http://localhost:5062
+
+GET {{EMMS.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
