@@ -1,9 +1,12 @@
 using System;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Identity;
 
 namespace EMMS.API.Models;
 
-public class ApplicationUser
+public class ApplicationUser : IdentityUser
 {
+    
     public string FullName { get; set; } = string.Empty;
     public string? Address { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
