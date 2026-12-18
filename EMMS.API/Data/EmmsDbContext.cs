@@ -42,12 +42,14 @@ public class EmmsDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.PhoneNumber).IsRequired();
             entity.Property(e => e.ServiceArea).IsRequired();
             entity.Property(e => e.Specialization).HasConversion<string>();
+            entity.HasIndex(e => e.UserId).IsUnique();
 
             entity.HasOne(e => e.User)
                 .WithOne(u => u.ElectricianProfile)
                 .HasForeignKey<Electrician>(e => e.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
+
 
         modelBuilder.Entity<ServiceRequest>(entity =>
         {

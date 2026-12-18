@@ -1,9 +1,7 @@
-using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using EMMS.API.Models;
-using EMMS.API.DTOs;
 using Microsoft.IdentityModel.Tokens;
 
 namespace EMMS.API.Services;
