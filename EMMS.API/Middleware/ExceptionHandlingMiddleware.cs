@@ -1,10 +1,12 @@
-using System.Net;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 
 namespace EMMS.API.Middleware;
 
-public class ExceptionHandlingMiddleware
+public sealed class ExceptionHandlingMiddleware
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
     private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionHandlingMiddleware> _logger;
 
@@ -22,50 +24,71 @@ public class ExceptionHandlingMiddleware
         }
         catch (KeyNotFoundException ex)
         {
-            _logger.LogWarning(ex, "Resource not found on {Method} {Path}", context.Request.Method, context.Request.Path);
-            await WriteErrorResponseAsync(context, HttpStatusCode.NotFound, ex.Message);
+            _logger.LogWarning(ex, "Resource not found on {Method} {Path} ({TraceId})",
+                context.Request.Method, context.Request.Path, context.TraceIdentifier);
+            await WriteErrorResponseAsync(context, StatusCodes.Status404NotFound, "Not Found", ex.Message);
         }
         catch (UnauthorizedAccessException ex)
         {
-            _logger.LogWarning(ex, "Forbidden/unauthorized access on {Method} {Path}", context.Request.Method, context.Request.Path);
-            await WriteErrorResponseAsync(context, HttpStatusCode.Forbidden, ex.Message);
+            _logger.LogWarning(ex, "Forbidden access on {Method} {Path} ({TraceId})",
+                context.Request.Method, context.Request.Path, context.TraceIdentifier);
+            await WriteErrorResponseAsync(context, StatusCodes.Status403Forbidden, "Forbidden", ex.Message);
         }
-        catch (InvalidOperationException ex)
+        catch (DbUpdateConcurrencyException ex)
         {
-            _logger.LogWarning(ex, "Business rule violation on {Method} {Path}", context.Request.Method, context.Request.Path);
-            await WriteErrorResponseAsync(context, HttpStatusCode.BadRequest, ex.Message);
+            _logger.LogWarning(ex, "Concurrency conflict on {Method} {Path} ({TraceId})",
+                context.Request.Method, context.Request.Path, context.TraceIdentifier);
+            await WriteErrorResponseAsync(
+                context,
+                StatusCodes.Status409Conflict,
+                "Conflict",
+                "The record was modified by another request. Refresh and retry.");
         }
         catch (ArgumentException ex)
         {
-            _logger.LogWarning(ex, "Invalid argument on {Method} {Path}", context.Request.Method, context.Request.Path);
-            await WriteErrorResponseAsync(context, HttpStatusCode.BadRequest, ex.Message);
+            _logger.LogWarning(ex, "Invalid argument on {Method} {Path} ({TraceId})",
+                context.Request.Method, context.Request.Path, context.TraceIdentifier);
+            await WriteErrorResponseAsync(context, StatusCodes.Status400BadRequest, "Bad Request", ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Business rule violation on {Method} {Path} ({TraceId})",
+                context.Request.Method, context.Request.Path, context.TraceIdentifier);
+            await WriteErrorResponseAsync(context, StatusCodes.Status400BadRequest, "Bad Request", ex.Message);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Unhandled exception on {Method} {Path}", context.Request.Method, context.Request.Path);
+            _logger.LogError(ex, "Unhandled exception on {Method} {Path} ({TraceId})",
+                context.Request.Method, context.Request.Path, context.TraceIdentifier);
             await WriteErrorResponseAsync(
                 context,
-                HttpStatusCode.InternalServerError,
+                StatusCodes.Status500InternalServerError,
+                "Internal Server Error",
                 "An unexpected error occurred while processing your request.");
         }
     }
 
-    private static async Task WriteErrorResponseAsync(HttpContext context, HttpStatusCode statusCode, string message)
+    private static async Task WriteErrorResponseAsync(
+        HttpContext context,
+        int statusCode,
+        string error,
+        string message)
     {
         if (context.Response.HasStarted)
             return;
 
-        context.Response.StatusCode = (int)statusCode;
+        context.Response.Clear();
+        context.Response.StatusCode = statusCode;
         context.Response.ContentType = "application/json";
 
         var payload = new
         {
-            statusCode = (int)statusCode,
-            error = statusCode.ToString(),
+            statusCode,
+            error,
             message,
             traceId = context.TraceIdentifier
         };
 
-        await context.Response.WriteAsync(JsonSerializer.Serialize(payload));
+        await context.Response.WriteAsync(JsonSerializer.Serialize(payload, JsonOptions));
     }
 }
