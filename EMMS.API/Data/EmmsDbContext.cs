@@ -39,6 +39,8 @@ public class EmmsDbContext : IdentityDbContext<ApplicationUser>
 
         modelBuilder.Entity<Electrician>(entity =>
         {
+            entity.Property(e => e.PhoneNumber).HasMaxLength(32).IsRequired();
+            entity.Property(e => e.ServiceArea).HasMaxLength(128).IsRequired();
             entity.Property(e => e.PhoneNumber).IsRequired();
             entity.Property(e => e.ServiceArea).IsRequired();
             entity.Property(e => e.Specialization).HasConversion<string>();
@@ -72,6 +74,7 @@ public class EmmsDbContext : IdentityDbContext<ApplicationUser>
 
         modelBuilder.Entity<MaintenanceSchedule>(entity =>
         {
+            entity.Property(ms => ms.Title).HasMaxLength(200).IsRequired();
             entity.Property(ms => ms.Title).IsRequired();
             entity.Property(ms => ms.Category).HasConversion<string>();
             entity.Property(ms => ms.Frequency).HasConversion<string>();
@@ -90,6 +93,7 @@ public class EmmsDbContext : IdentityDbContext<ApplicationUser>
 
         modelBuilder.Entity<Invoice>(entity =>
         {
+            entity.Property(i => i.InvoiceNumber).HasMaxLength(64).IsRequired();
             entity.Property(i => i.InvoiceNumber).IsRequired();
             entity.Property(i => i.LabourCharge).HasPrecision(18, 2);
             entity.Property(i => i.MaterialTotal).HasPrecision(18, 2);
@@ -107,6 +111,7 @@ public class EmmsDbContext : IdentityDbContext<ApplicationUser>
 
         modelBuilder.Entity<InvoiceItem>(entity =>
         {
+            entity.Property(ii => ii.ItemName).HasMaxLength(256).IsRequired();
             entity.Property(ii => ii.ItemName).IsRequired();
             entity.Property(ii => ii.UnitPrice).HasPrecision(18, 2);
 
